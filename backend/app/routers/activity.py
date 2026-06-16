@@ -226,9 +226,25 @@ def export_activity_registrations(
     db: Session = Depends(get_db),
     _: User = require_role("admin", "manager", "staff")
 ):
+    now = datetime.now()
     activity = db.query(CommunityActivity).filter(CommunityActivity.id == activity_id).first()
     if not activity:
         raise HTTPException(status_code=404, detail="活动不存在")
+
+    update_activity_status(activity, now)
+    db.commit()
+    db.refresh(activity)
+
+    if activity.status != ActivityStatus.COMPLETED:
+        status_map = {
+            ActivityStatus.DRAFT: "草稿",
+            ActivityStatus.REGISTERING: "报名中",
+            ActivityStatus.REGISTRATION_CLOSED: "报名截止",
+            ActivityStatus.ONGOING: "进行中",
+            ActivityStatus.CANCELLED: "已取消"
+        }
+        current_status_text = status_map.get(activity.status, activity.status)
+        raise HTTPException(status_code=400, detail=f"当前活动状态为「{current_status_text}」，仅已结束的活动可导出参与名单")
 
     registrations = db.query(ActivityRegistration).filter(
         ActivityRegistration.activity_id == activity_id,

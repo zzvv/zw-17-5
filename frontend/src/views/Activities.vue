@@ -52,7 +52,10 @@
           <el-button size="small" text @click="viewDetail(row)">详情</el-button>
           <el-button size="small" text type="primary" v-if="isStaff" @click="openEditDialog(row)">编辑</el-button>
           <el-button size="small" text type="success" v-if="row.status === 'registering' && !isStaff" @click="openRegisterDialog(row)">报名</el-button>
-          <el-button size="small" text type="warning" v-if="isStaff && (row.status === 'completed' || row.status === 'ongoing')" @click="exportParticipants(row)">导出名单</el-button>
+          <el-tooltip v-if="isStaff && row.status !== 'completed'" content="仅已结束的活动可导出参与名单" placement="top">
+            <el-button size="small" text type="warning" disabled>导出名单</el-button>
+          </el-tooltip>
+          <el-button v-else-if="isStaff" size="small" text type="warning" @click="exportParticipants(row)">导出名单</el-button>
           <el-button size="small" text type="danger" v-if="isStaff" @click="delActivity(row)">删除</el-button>
         </template>
       </el-table-column>
@@ -149,7 +152,10 @@
 
       <el-divider v-if="isStaff">报名名单</el-divider>
       <div v-if="isStaff" class="mb-3">
-        <el-button size="small" type="success" @click="exportParticipants(selectedActivity)">导出名单</el-button>
+        <el-tooltip v-if="selectedActivity && selectedActivity.status !== 'completed'" content="仅已结束的活动可导出参与名单" placement="top">
+          <el-button size="small" type="success" disabled>导出名单</el-button>
+        </el-tooltip>
+        <el-button v-else size="small" type="success" @click="exportParticipants(selectedActivity)">导出名单</el-button>
       </div>
       <el-table :data="registrations" border v-if="isStaff" v-loading="regLoading" size="small">
         <el-table-column type="index" label="序号" width="60" />
