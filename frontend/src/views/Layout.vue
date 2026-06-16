@@ -12,6 +12,7 @@
         <el-menu-item index="/bills"><el-icon><Money /></el-icon><span>收费管理</span></el-menu-item>
         <el-menu-item index="/repairs"><el-icon><Tools /></el-icon><span>报修工单</span></el-menu-item>
         <el-menu-item index="/announcements"><el-icon><Bell /></el-icon><span>公告通知</span></el-menu-item>
+        <el-menu-item index="/activities"><el-icon><Flag /></el-icon><span>社区活动</span></el-menu-item>
         <el-menu-item index="/visitors"><el-icon><User /></el-icon><span>访客预约</span></el-menu-item>
         <el-menu-item index="/users" v-if="userStore.isAdmin"><el-icon><UserFilled /></el-icon><span>用户管理</span></el-menu-item>
       </el-menu>
@@ -46,6 +47,7 @@ const pageTitle = computed(() => {
     '/bills': '收费管理',
     '/repairs': '报修工单',
     '/announcements': '公告通知',
+    '/activities': '社区活动',
     '/visitors': '访客预约',
     '/users': '用户管理',
   }

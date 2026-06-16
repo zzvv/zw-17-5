@@ -28,6 +28,14 @@ class VisitorStatus(str, enum.Enum):
     CHECKED_IN = "checked_in"
     CHECKED_OUT = "checked_out"
 
+class ActivityStatus(str, enum.Enum):
+    DRAFT = "draft"
+    REGISTERING = "registering"
+    REGISTRATION_CLOSED = "registration_closed"
+    ONGOING = "ongoing"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
@@ -163,4 +171,46 @@ class Visitor(Base):
     checked_out_at = Column(DateTime)
     created_at = Column(DateTime, server_default=func.now())
     community = relationship("Community")
+    house = relationship("House")
+
+class CommunityActivity(Base):
+    __tablename__ = "community_activities"
+    id = Column(Integer, primary_key=True, index=True)
+    community_id = Column(Integer, ForeignKey("communities.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text)
+    activity_location = Column(String(255), nullable=False)
+    activity_start_time = Column(DateTime, nullable=False)
+    activity_end_time = Column(DateTime, nullable=False)
+    registration_start_time = Column(DateTime, nullable=False)
+    registration_end_time = Column(DateTime, nullable=False)
+    max_participants = Column(Integer, nullable=False, default=0)
+    current_participants = Column(Integer, nullable=False, default=0)
+    contact_name = Column(String(50))
+    contact_phone = Column(String(20))
+    status = Column(Enum(ActivityStatus), default=ActivityStatus.DRAFT)
+    created_by = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+    community = relationship("Community")
+    creator = relationship("User")
+    registrations = relationship("ActivityRegistration", back_populates="activity", cascade="all, delete-orphan")
+
+class ActivityRegistration(Base):
+    __tablename__ = "activity_registrations"
+    id = Column(Integer, primary_key=True, index=True)
+    activity_id = Column(Integer, ForeignKey("community_activities.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    house_id = Column(Integer, ForeignKey("houses.id"))
+    participant_name = Column(String(50), nullable=False)
+    participant_phone = Column(String(20), nullable=False)
+    participant_count = Column(Integer, nullable=False, default=1)
+    remark = Column(String(500))
+    is_cancelled = Column(Boolean, default=False)
+    checked_in = Column(Boolean, default=False)
+    registered_at = Column(DateTime, server_default=func.now())
+    cancelled_at = Column(DateTime)
+    checked_in_at = Column(DateTime)
+    activity = relationship("CommunityActivity", back_populates="registrations")
+    user = relationship("User")
     house = relationship("House")

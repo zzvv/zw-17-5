@@ -190,3 +190,45 @@ INSERT INTO visitors (community_id, house_id, visitor_name, visitor_phone, visit
 (1, 1, '张小明', '13800139001', '2024-06-08 14:00:00', '探亲', 'approved'),
 (1, 2, '李小红', '13800139002', '2024-06-08 16:00:00', '送货', 'pending'),
 (2, 6, '王师傅', '13800139003', '2024-06-08 10:00:00', '维修', 'checked_in');
+
+CREATE TABLE IF NOT EXISTS community_activities (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    community_id INT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    activity_location VARCHAR(255) NOT NULL,
+    activity_start_time DATETIME NOT NULL,
+    activity_end_time DATETIME NOT NULL,
+    registration_start_time DATETIME NOT NULL,
+    registration_end_time DATETIME NOT NULL,
+    max_participants INT NOT NULL DEFAULT 0,
+    current_participants INT NOT NULL DEFAULT 0,
+    contact_name VARCHAR(50),
+    contact_phone VARCHAR(20),
+    status ENUM('draft','registering','registration_closed','ongoing','completed','cancelled') DEFAULT 'draft',
+    created_by INT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (community_id) REFERENCES communities(id),
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS activity_registrations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    activity_id INT NOT NULL,
+    user_id INT NOT NULL,
+    house_id INT,
+    participant_name VARCHAR(50) NOT NULL,
+    participant_phone VARCHAR(20) NOT NULL,
+    participant_count INT NOT NULL DEFAULT 1,
+    remark VARCHAR(500),
+    is_cancelled BOOLEAN DEFAULT FALSE,
+    checked_in BOOLEAN DEFAULT FALSE,
+    registered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    cancelled_at DATETIME,
+    checked_in_at DATETIME,
+    FOREIGN KEY (activity_id) REFERENCES community_activities(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (house_id) REFERENCES houses(id),
+    UNIQUE KEY unique_activity_user (activity_id, user_id, is_cancelled)
+);

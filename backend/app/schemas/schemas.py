@@ -273,3 +273,100 @@ class DashboardOut(BaseModel):
     bill_stats: List[BillStats]
     recent_repairs: List[RepairOrderOut]
     announcements: List[AnnouncementOut]
+
+class CommunityActivityCreate(BaseModel):
+    community_id: int
+    title: str
+    description: Optional[str] = None
+    activity_location: str
+    activity_start_time: datetime
+    activity_end_time: datetime
+    registration_start_time: datetime
+    registration_end_time: datetime
+    max_participants: int
+    contact_name: Optional[str] = None
+    contact_phone: Optional[str] = None
+
+class CommunityActivityUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    activity_location: Optional[str] = None
+    activity_start_time: Optional[datetime] = None
+    activity_end_time: Optional[datetime] = None
+    registration_start_time: Optional[datetime] = None
+    registration_end_time: Optional[datetime] = None
+    max_participants: Optional[int] = None
+    contact_name: Optional[str] = None
+    contact_phone: Optional[str] = None
+    status: Optional[str] = None
+
+class CommunityActivityOut(BaseModel):
+    id: int
+    community_id: int
+    title: str
+    description: Optional[str] = None
+    activity_location: str
+    activity_start_time: datetime
+    activity_end_time: datetime
+    registration_start_time: datetime
+    registration_end_time: datetime
+    max_participants: int
+    current_participants: int
+    contact_name: Optional[str] = None
+    contact_phone: Optional[str] = None
+    status: str
+    created_by: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+    community: Optional[CommunityOut] = None
+
+    class Config:
+        from_attributes = True
+
+class ActivityRegistrationCreate(BaseModel):
+    activity_id: int
+    house_id: Optional[int] = None
+    participant_name: str
+    participant_phone: str
+    participant_count: int = 1
+    remark: Optional[str] = None
+
+class ActivityRegistrationOut(BaseModel):
+    id: int
+    activity_id: int
+    user_id: int
+    house_id: Optional[int] = None
+    participant_name: str
+    participant_phone: str
+    participant_count: int
+    remark: Optional[str] = None
+    is_cancelled: bool
+    checked_in: bool
+    registered_at: datetime
+    cancelled_at: Optional[datetime] = None
+    checked_in_at: Optional[datetime] = None
+    activity: Optional[CommunityActivityOut] = None
+    house: Optional[HouseOut] = None
+    user: Optional[UserOut] = None
+
+    class Config:
+        from_attributes = True
+
+class ActivityRegistrationListOut(BaseModel):
+    id: int
+    activity_id: int
+    user_id: int
+    house_id: Optional[int] = None
+    participant_name: str
+    participant_phone: str
+    participant_count: int
+    remark: Optional[str] = None
+    is_cancelled: bool
+    checked_in: bool
+    registered_at: datetime
+    cancelled_at: Optional[datetime] = None
+    checked_in_at: Optional[datetime] = None
+    house: Optional[HouseOut] = None
+
+    class Config:
+        from_attributes = True

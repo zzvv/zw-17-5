@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.database import engine, Base
-from app.routers import auth, users, community, house, fee, repair, announcement, visitor, dashboard
+from app.routers import auth, users, community, house, fee, repair, announcement, visitor, dashboard, activity
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +24,7 @@ app.include_router(repair.router, prefix="/api/repairs", tags=["报修"])
 app.include_router(announcement.router, prefix="/api/announcements", tags=["公告"])
 app.include_router(visitor.router, prefix="/api/visitors", tags=["访客"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["看板"])
+app.include_router(activity.router, prefix="/api/activities", tags=["社区活动"])
 
 @app.get("/")
 def root():
